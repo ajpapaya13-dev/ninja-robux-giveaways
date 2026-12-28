@@ -1,50 +1,154 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ninja Robux Giveaways</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px 15px;
+  min-height: 100vh;
+  background: #101020;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header {
+  text-align: center;
+  padding: 30px 15px;
+  border-radius: 20px;
+  background: linear-gradient(135deg,#25165c,#7544d8);
+}
+header h1 { font-size: 32px; margin: 8px 0; }
+header p { color: #e1d5ff; }
+.balance {
+  background: #201d39;
+  border: 1px solid #514477;
+  border-radius: 15px;
+  padding: 18px;
+  text-align: center;
+  margin: 18px 0;
+}
+.balance h2 { font-size: 35px; margin: 8px; color: #c8a7ff; }
+.panel {
+  background: #1c1c30;
+  border: 1px solid #383653;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 16px 0;
+}
+label { display: block; margin: 14px 0 7px; }
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #55506f;
+  background: #111122;
+  color: white;
+  font-size: 16px;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+}
+.give {
+  width: 100%;
+  margin-top: 18px;
+  background: #20c56b;
+  color: #071c10;
+}
+button:disabled { opacity: .5; cursor: wait; }
+.status { color: #c9baff; margin-top: 12px; }
+.entry {
+  border-bottom: 1px solid #393650;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.entry:last-child { border: 0; }
+.muted { color: #aaa5c0; font-size: 13px; }
+footer { text-align: center; color: #aaa5c0; font-size: 12px; padding: 20px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div>🥷 NINJA GAMING PRESENTS</div>
+  <h1>💎 ROBUX GIVEAWAYS</h1>
+  <p>The ultimate pretend giveaway simulator!</p>
+</header>
+
+<div class="balance">
+  YOUR SIMULATED BALANCE
+  <h2>∞ R$</h2>
+  <div class="muted">Unlimited fictional Robux</div>
+</div>
+
+<section class="panel">
+  <h2>🎁 Give pretend Robux</h2>
+
+  <form id="giveaway-form">
+    <label for="username">Player username</label>
+    <input
+      id="username"
+      type="text"
+      maxlength="80"
+      placeholder="Type absolutely anything!"
+      required
+    >
+
+    <label for="amount">Robux amount</label>
+    <input
+      id="amount"
+      type="number"
+      min="0"
+      max="1000000000"
+      step="1"
+      placeholder="e.g. 1000000"
+      required
+    >
+
+    <button class="give" id="give-button" type="submit">
+      🎉 GIVE ROBUX
+    </button>
+  </form>
+
+  <div class="status" id="status" aria-live="polite">
+    Ready for your first giveaway!
+  </div>
+</section>
+
+<section class="panel">
+  <h2>🏆 Giveaway history</h2>
+  <div id="history">
+    <p class="muted">Loading giveaways...</p>
+  </div>
+  <hr style="border-color:#393650">
+  <p>Total pretend given: <strong id="total">0 R$</strong></p>
+</section>
+
+<footer>
+  Fictional simulator only. No real Robux is transferred.
+  Not affiliated with Roblox.
+</footer>
+
+</div>
+
+<!-- Load Supabase first -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "YOUR_PROJECT_URL";
-const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// Save a fictional giveaway
-async function saveGiveaway(username, amount) {
-  const { data, error } = await supabaseClient
-    .from("giveaways")
-    .insert([
-      {
-        username: username,
-        amount: amount
-      }
-    ]);
-
-  if (error) {
-    console.error("Database error:", error.message);
-    return false;
-  }
-
-  return true;
-}
-
-// Load giveaway history
-async function loadGiveaways() {
-  const { data, error } = await supabaseClient
-    .from("giveaways")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error.message);
-    return [];
-  }
-
-  return data;
-}
-
-const SUPABASE_URL = "https://eotdlttmpdfihowpltyl.supabase.co";
+// SUPABASE CONNECTION
+const SUPABASE_URL =
+  "https://ajpapaya13-dev.github.io/ninja-robux-giveaways";
 
 const SUPABASE_KEY = "sb_publishable_w4u3GxTNWuaElOIwCxJZ4w_N6aDCkN0";
 
@@ -52,24 +156,126 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-document.getElementById('ninja-give').addEventListener('click', async () => {
-  const username = document.getElementById('ninja-user').value;
-  const amount = Number(document.getElementById('ninja-amount').value);
-  const message = document.getElementById('ninja-message');
 
-  if (!username.trim() || !Number.isSafeInteger(amount) || amount < 0) {
-    message.textContent = 'Please enter a username and valid amount!';
+const form = document.getElementById("giveaway-form");
+const usernameInput = document.getElementById("username");
+const amountInput = document.getElementById("amount");
+const statusBox = document.getElementById("status");
+const historyBox = document.getElementById("history");
+const totalBox = document.getElementById("total");
+const giveButton = document.getElementById("give-button");
+
+function formatNumber(number) {
+  return Number(number).toLocaleString("en-GB");
+}
+
+// DISPLAY GIVEAWAYS
+function displayGiveaways(rows) {
+  historyBox.replaceChildren();
+
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No giveaways yet!";
+    historyBox.appendChild(empty);
+  }
+
+  let total = 0;
+
+  rows.forEach(row => {
+    total += Number(row.amount);
+
+    const entry = document.createElement("div");
+    entry.className = "entry";
+
+    const name = document.createElement("strong");
+    name.textContent = row.username;
+
+    const amount = document.createElement("div");
+    amount.textContent = "+" + formatNumber(row.amount) + " R$";
+
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = row.created_at
+      ? new Date(row.created_at).toLocaleString()
+      : "Date unavailable";
+
+    entry.append(name, amount, date);
+    historyBox.appendChild(entry);
+  });
+
+  totalBox.textContent = formatNumber(total) + " R$";
+}
+
+// LOAD DATABASE HISTORY
+async function loadGiveaways() {
+  historyBox.textContent = "Loading giveaways...";
+
+  const { data, error } = await supabaseClient
+    .from("giveaways")
+    .select("username, amount, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    historyBox.textContent = "Could not load history: " + error.message;
     return;
   }
 
-  message.textContent = 'Saving giveaway...';
+  displayGiveaways(data);
+}
 
-  const success = await saveGiveaway(username, amount);
+// SAVE A PRETEND GIVEAWAY
+form.addEventListener("submit", async event => {
+  event.preventDefault();
 
-  if (success) {
-    message.textContent = '🎉 Pretend Robux giveaway saved!';
-  } else {
-    message.textContent = 'Could not save giveaway. Check database settings.';
+  const username = usernameInput.value;
+  const amount = Number(amountInput.value);
+
+  if (!username.trim()) {
+    statusBox.textContent = "Enter a username!";
+    return;
   }
+
+  if (
+    amountInput.value.trim() === "" ||
+    !Number.isSafeInteger(amount) ||
+    amount < 0 ||
+    amount > 1000000000
+  ) {
+    statusBox.textContent = "Enter a valid whole-number amount!";
+    return;
+  }
+
+  giveButton.disabled = true;
+  statusBox.textContent = "Saving your giveaway...";
+
+  const { error } = await supabaseClient
+    .from("giveaways")
+    .insert([{
+      username: username,
+      amount: amount
+    }]);
+
+  giveButton.disabled = false;
+
+  if (error) {
+    statusBox.textContent = "Database error: " + error.message;
+    return;
+  }
+
+  statusBox.textContent =
+    "🎉 " + formatNumber(amount) +
+    " pretend Robux given to " + username + "!";
+
+  usernameInput.value = "";
+  amountInput.value = "";
+
+  await loadGiveaways();
 });
+
+// START WEBSITE
+loadGiveaways();
 </script>
+</body>
+</html>

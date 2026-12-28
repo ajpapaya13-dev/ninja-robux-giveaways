@@ -43,4 +43,33 @@ async function loadGiveaways() {
 
   return data;
 }
+
+const SUPABASE_URL = "https://eotdlttmpdfihowpltyl.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_w4u3GxTNWuaElOIwCxJZ4w_N6aDCkN0";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+document.getElementById('ninja-give').addEventListener('click', async () => {
+  const username = document.getElementById('ninja-user').value;
+  const amount = Number(document.getElementById('ninja-amount').value);
+  const message = document.getElementById('ninja-message');
+
+  if (!username.trim() || !Number.isSafeInteger(amount) || amount < 0) {
+    message.textContent = 'Please enter a username and valid amount!';
+    return;
+  }
+
+  message.textContent = 'Saving giveaway...';
+
+  const success = await saveGiveaway(username, amount);
+
+  if (success) {
+    message.textContent = '🎉 Pretend Robux giveaway saved!';
+  } else {
+    message.textContent = 'Could not save giveaway. Check database settings.';
+  }
+});
 </script>

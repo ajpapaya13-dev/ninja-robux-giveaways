@@ -1,0 +1,46 @@
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Save a fictional giveaway
+async function saveGiveaway(username, amount) {
+  const { data, error } = await supabaseClient
+    .from("giveaways")
+    .insert([
+      {
+        username: username,
+        amount: amount
+      }
+    ]);
+
+  if (error) {
+    console.error("Database error:", error.message);
+    return false;
+  }
+
+  return true;
+}
+
+// Load giveaway history
+async function loadGiveaways() {
+  const { data, error } = await supabaseClient
+    .from("giveaways")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error.message);
+    return [];
+  }
+
+  return data;
+}
+</script>

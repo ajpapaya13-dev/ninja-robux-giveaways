@@ -2,113 +2,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ninja Admin Panel</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      background: #101522;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 25px;
-    }
-    h1 { color: #42e8a0; }
-    input, button {
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      margin: 5px;
-    }
-    button {
-      background: #42e8a0;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .entry {
-      background: #202b3d;
-      padding: 14px;
-      margin: 10px 0;
-      border-radius: 9px;
-    }
-    #total { font-size: 22px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninja Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: #0b1020;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+h1 { color: #42e8a0; }
+
+.subtitle { color: #aab5ca; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.card {
+  background: #19243a;
+  padding: 22px;
+  border: 1px solid #30415d;
+  border-radius: 14px;
+}
+
+.card h3 {
+  color: #aab5ca;
+  font-size: 14px;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #42e8a0;
+}
+
+input, button {
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  margin: 5px;
+}
+
+input {
+  background: #19243a;
+  color: white;
+  border: 1px solid #30415d;
+}
+
+button {
+  background: #42e8a0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.entry {
+  background: #19243a;
+  border: 1px solid #30415d;
+  padding: 16px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+
+small { color: #aab5ca; }
+
+footer {
+  color: #8290a8;
+  margin-top: 30px;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>🥷 NINJA ADMIN PANEL</h1>
-  <p id="total">Loading entries...</p>
+<h1>🥷 NINJA ADMIN DASHBOARD</h1>
+<p class="subtitle">Welcome to Ninja Robux Giveaways!</p>
 
-  <input id="search" placeholder="Search username...">
-  <button onclick="loadEntries()">Refresh</button>
+<div class="stats">
+  <div class="card">
+    <h3>TOTAL ENTRIES</h3>
+    <div class="number" id="total">0</div>
+  </div>
 
-  <div id="entries"></div>
+  <div class="card">
+    <h3>TOTAL PRETEND ROBUX</h3>
+    <div class="number" id="robux">0</div>
+  </div>
 
-  <script>
-    const SUPABASE_URL = "https://eotdlttmpdfihowpltyl.supabase.co";
-    // Paste your existing publishable key here.
-    const SUPABASE_KEY = "sb_publishable_w4u3GxTNWuaElOIwCxJZ4w_N6aDCkN0";
+  <div class="card">
+    <h3>AVERAGE PER ENTRY</h3>
+    <div class="number" id="average">0</div>
+  </div>
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  <div class="card">
+    <h3>LATEST GIVEAWAY</h3>
+    <div class="number" id="latest">None</div>
+  </div>
+</div>
 
-    let allEntries = [];
+<h2>📋 Giveaway entries</h2>
 
-    async function loadEntries() {
-      const { data, error } = await db
-        .from("giveaways")
-        .select("username, amount, created_at")
-        .order("created_at", { ascending: false });
+<input
+  id="search"
+  placeholder="Search username..."
+  oninput="showEntries()"
+>
 
-      if (error) {
-        document.getElementById("entries").textContent =
-          "Could not load entries: " + error.message;
-        return;
-      }
+<button onclick="loadEntries()">↻ Refresh</button>
 
-      allEntries = data || [];
-      showEntries();
-    }
+<div id="entries">Loading...</div>
 
-    function showEntries() {
-      const search = document.getElementById("search")
-        .value.toLowerCase();
+<footer>
+  Ninja Robux Giveaways · Pretend Robux simulator only
+</footer>
 
-      const filtered = allEntries.filter(item =>
-        String(item.username).toLowerCase().includes(search)
-      );
+<script>
+const SUPABASE_URL = "https://eotdlttmpdfihowpltyl.supabase.co";
 
-      document.getElementById("total").textContent =
-        "Total entries: " + allEntries.length;
+// Use the same working publishable key from your index.html.
+const SUPABASE_KEY = "PASTE_YOUR_WORKING_PUBLISHABLE_KEY_HERE";
 
-      document.getElementById("entries").innerHTML =
-        filtered.map(item => `
-          <div class="entry">
-            <strong>${escapeHTML(item.username)}</strong>
-            <p>Pretend Robux: ${Number(item.amount)}</p>
-            <small>${new Date(item.created_at).toLocaleString()}</small>
-          </div>
-        `).join("") || "No entries found.";
-    }
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
+let allEntries = [];
 
-    document.getElementById("search")
-      .addEventListener("input", showEntries);
+async function loadEntries() {
+  const container = document.getElementById("entries");
+  container.textContent = "Loading entries...";
 
-    loadEntries();
-  </script>
+  const { data, error } = await db
+    .from("giveaways")
+    .select("username, amount, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Error: " + error.message;
+    return;
+  }
+
+  allEntries = data || [];
+
+  const total = allEntries.length;
+  const robux = allEntries.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("robux").textContent =
+    robux.toLocaleString();
+
+  document.getElementById("average").textContent =
+    total ? Math.round(robux / total).toLocaleString() : "0";
+
+  document.getElementById("latest").textContent =
+    total ? String(allEntries[0].username).slice(0, 12) : "None";
+
+  showEntries();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function showEntries() {
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = allEntries.filter(item =>
+    String(item.username).toLowerCase().includes(search)
+  );
+
+  document.getElementById("entries").innerHTML =
+    filtered.map(item => `
+      <div class="entry">
+        <strong>🥷 ${escapeHTML(item.username)}</strong>
+        <p>Pretend Robux: ${Number(item.amount).toLocaleString()}</p>
+        <small>${new Date(item.created_at).toLocaleString()}</small>
+      </div>
+    `).join("") || "No entries found.";
+}
+
+loadEntries();
+</script>
 
 </body>
 </html>
-

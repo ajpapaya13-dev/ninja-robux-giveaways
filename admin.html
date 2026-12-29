@@ -145,7 +145,7 @@ async function loadEntries() {
 
   const { data, error } = await db
     .from("giveaways")
-    .select("username, amount, created_at")
+    .select("username, amount, source, status, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -183,6 +183,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
+
 function showEntries() {
   const search = document.getElementById("search")
     .value.toLowerCase();
@@ -196,10 +197,13 @@ function showEntries() {
       <div class="entry">
         <strong>🥷 ${escapeHTML(item.username)}</strong>
         <p>Pretend Robux: ${Number(item.amount).toLocaleString()}</p>
+        <p>Source: ${escapeHTML(item.source || "Website")}</p>
+        <p>Status: ${escapeHTML(item.status || "Pending")}</p>
         <small>${new Date(item.created_at).toLocaleString()}</small>
       </div>
     `).join("") || "No entries found.";
 }
+
 
 loadEntries();
 </script>
